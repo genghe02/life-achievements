@@ -1040,7 +1040,7 @@ describe('another tab', () => {
 describe('persistence round trip (IndexedDB)', () => {
   it('reloads everything into a fresh store', async () => {
     const name = `store-rt-${Date.now()}`;
-    const p1 = createPersistence({ dbName: name, autoFlush: false });
+    const p1 = createPersistence({ dbName: name, autoFlush: false, now: () => NOW });
     const a = createAppStore({ persist: p1, now: () => NOW });
     await a.getState().init();
     expect(a.getState().phase).toBe('new');
@@ -1051,7 +1051,7 @@ describe('persistence round trip (IndexedDB)', () => {
     a.getState().saveArea({ name: '音乐', subtitle: '弹一首曲子', icon: 'music_disc', bg: 'planks' });
     await p1.flush();
 
-    const p2 = createPersistence({ dbName: name, autoFlush: false });
+    const p2 = createPersistence({ dbName: name, autoFlush: false, now: () => NOW });
     const b = createAppStore({ persist: p2, now: () => NOW });
     await b.getState().init();
     expect(b.getState().phase).toBe('ready');
