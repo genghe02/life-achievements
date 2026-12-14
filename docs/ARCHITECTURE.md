@@ -8,16 +8,6 @@ SkyFactory 4-style quest trees (a node unlocks when all its prerequisites are do
 - **Store packaging later:** Capacitor can wrap the same build for the app stores.
 - **Data:** stays on the device (IndexedDB), with JSON backup export and import. Account sync is a later step; the data layer is one document, so a sync backend can be added behind `src/store/persist.ts`.
 
-## Reference implementation
-
-The approved front-end demo is the visual and behavioural spec. Port its look and behaviour one to one unless this document says otherwise.
-
-- Published demo: https://claude.ai/artifact/CXXqTCEZYtVnC8K8uAH4AK
-- Demo source (CSS and JS in one file, about 1,450 lines): `/tmp/claude-0/-home-claude/faeccbf8-b527-5958-b01d-cce8a2b1a7c1/scratchpad/app/template.html`
-  - It includes every fix from four QA passes: modal height caps, a sticky action row, a phone bottom sheet, sideways docking, toast queue placement, zoom snapping, connector lanes, label chips and so on.
-  - When this document and the demo disagree, this document wins.
-- Tree-geometry rules the demo content was validated against: `/tmp/claude-0/-home-claude/faeccbf8-b527-5958-b01d-cce8a2b1a7c1/scratchpad/tools/validate_tree.py`
-
 ## Stack
 
 | Concern | Choice |
@@ -33,7 +23,7 @@ The approved front-end demo is the visual and behavioural spec. Port its look an
 
 ## Data model
 
-The data model is `src/domain/types.ts`, which is frozen; ask before changing it. One `LifeData` document holds:
+The data model is `src/domain/types.ts`. One `LifeData` document holds:
 
 - areas (tabs)
 - achievements (nodes, with grid `x`/`y`)
@@ -115,7 +105,7 @@ starterData(now: Date): LifeData   // 7 areas, 97 achievements, nothing done, de
 blankData(now: Date): LifeData     // the same 7 areas, each with only its root achievement, no gateways
 ```
 
-**Geometry rules** (port of `validate_tree.py` and the demo's `conflicts()`):
+**Geometry rules** (`conflicts()` in `src/domain/layout.ts`):
 
 - One root per area at `x = 0`. Same-area parents sit in a smaller column.
 - Within one column gap, the vertical buses of two different parents never overlap. They may touch end to end only at a row where they share a child.
@@ -128,7 +118,7 @@ blankData(now: Date): LifeData     // the same 7 areas, each with only its root 
 - `gy` is 84, or 76 on short desktop screens.
 - The elbow is at `parent.cx + GX / 2 + lane`.
 
-## Real-app behaviour (differs from the demo)
+## App behaviour
 
 1. **First launch** shows onboarding with two big choices:
    - **示例模板**: 97 progress items across 7 areas, nothing done. Tell the user to tick what they have already achieved.
@@ -215,8 +205,8 @@ blankData(now: Date): LifeData     // the same 7 areas, each with only its root 
 
 | Command | What it runs |
 |---|---|
-| `npm run dev` | Dev server. Agents use their own port: `npx vite --port 51xx --strictPort`. |
-| `npm run check` | Typecheck, lint and unit tests. Must pass before handing off. |
+| `npm run dev` | Start Vite local development server. |
+| `npm run check` | Typecheck, lint and unit tests. |
 | `npm run e2e` | Build, preview on port 4173, then Playwright desktop and phone projects. |
 | `node tools/shot.mjs <url> <outPrefix> [actions.json]` | Desktop and phone screenshots with console errors. |
 
@@ -229,4 +219,4 @@ blankData(now: Date): LifeData     // the same 7 areas, each with only its root 
   - Read the store with narrow selectors.
   - Use imperative DOM only where the demo did it for performance or effects (tree transform during pan, particles).
 - **Comments:** only where the reason isn't obvious from the code.
-- **Dependencies:** no new runtime dependencies without asking.
+- **Dependencies:** keep runtime dependencies minimal and lightweight.

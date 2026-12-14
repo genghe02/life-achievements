@@ -1,7 +1,14 @@
 {
   "name": "life-achievements",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
+  "license": "MIT",
+  "author": "He Geng <https://hegeng.me>",
+  "homepage": "https://hegeng.me/life-achievements/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/genghe02/life-achievements.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",
